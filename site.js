@@ -129,8 +129,9 @@
     A = { ...a0, tx: s.left - a0.x, ty: s.top - a0.y, s: s.width / a0.w };
     N = { ...n0, tx: r.left - n0.x, ty: r.top - n0.y, s: r.height / n0.h };
   }
-  const fly = (el, M, f) => {
-    el.style.transform = f > 0 ? `translate(${M.tx * f}px, ${M.ty * f}px) scale(${Math.pow(M.s, f)})` : '';
+  // 像镜头往左上角拉远：头像按比例缩，位移和名字都跟着头像缩小的进度走，两者一起落位
+  const fly = (el, M, g, s) => {
+    el.style.transform = g > 0 ? `translate(${M.tx * g}px, ${M.ty * g}px) scale(${s})` : '';
   };
 
   function render(p) {
@@ -144,7 +145,8 @@
     });
     name.style.setProperty('--w', span(p, T.name) * 114 + '%');
     const f = ease(span(p, T.fly));
-    fly(art, A, f); fly(name.parentNode, N, f);
+    const sa = Math.pow(A.s, f), g = (1 - sa) / (1 - A.s);
+    fly(art, A, g, sa); fly(name.parentNode, N, g, 1 + (N.s - 1) * g);
     root.classList.toggle('landed', f >= 0.999);
   }
 
