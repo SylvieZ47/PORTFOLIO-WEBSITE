@@ -13,6 +13,7 @@ os.chdir(ROOT)
 OUT = '.'
 HERO_PROJECT = 'the-ark'          # 首页第一屏用哪个项目的封面（放了 assets/home.mp4 就改用视频）
 HERO_VIDEO = 'assets/home.mp4'
+INTRO_SVG = 'assets/intro-avatar.svg'   # 首页开场的逐笔头像，由 tools/avatar_strokes.py 生成；删掉这个文件就没有开场
 # 首页散点的排列顺序（只管首页；没列的项目排在后面）。第几个就落在第几个位置
 HOME_ORDER = ['798-artist-district', 'downstairs-bazaar', 'seedlings', 'river-lantern', 'westfall-hillside-house',
               'the-ark', 'ashton-house-remodel', 'pku-marxism-school-building', 'beck-corner-apartment']
@@ -48,6 +49,7 @@ STR = {
     'awards': ('Awards', '获奖'), 'contact': ('Contact', '联系'), 'approach': ('Approach', '设计方法'),
     'name': ('Siqi Zhang', 'Siqi Zhang'), 'title': ('Architectural Designer', '建筑设计师'),
     'pdf': ('Download PDF', '下载 PDF'), 'email': ('Email', '邮箱'),
+    'scroll': ('Scroll', '向下滚动'),
 }
 def SEP(lang): return ', ' if lang == 'en' else '，'
 def S(key, lang): return STR[key][0 if lang == 'en' else 1]
@@ -240,6 +242,14 @@ def home(lang):
         hero = f'<div class="hero-scroll">\n<section class="hero">\n  <div class="frame">{media}</div>\n  <div class="grid cap">{cap}{intro}</div>\n</section>\n</div>'
     else:
         hero = f'<section class="hero">\n  <div class="frame">{img_tag(hp["_cover"], r, lazy=False)}</div>\n  <div class="grid cap">{cap}{intro}</div>\n</section>'
+    # 开场：白纸网格上，头像随滚动一笔一笔画出来，名字跟着写出，再飞到左上角（笔顺见 tools/avatar_strokes.py）
+    if os.path.isfile(INTRO_SVG):
+        with open(INTRO_SVG, encoding='utf-8') as f: av = f.read().strip()
+        hero = (f'<section class="intro">\n<div class="intro-stage">\n'
+                f'  <div class="intro-art"><i class="intro-x" aria-hidden="true"></i>{av}</div>\n'
+                f'  <div class="intro-name"><span>{S("name", lang)}</span></div>\n'
+                f'  <div class="intro-hint caps" aria-hidden="true">{S("scroll", lang)}<i></i></div>\n'
+                f'</div>\n</section>\n\n') + hero
     marks = []
     rank = lambda p: HOME_ORDER.index(p['slug']) if p['slug'] in HOME_ORDER else len(HOME_ORDER)
     shown = [p for p in sorted(PROJECTS, key=rank) if p['_any']]

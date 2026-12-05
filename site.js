@@ -87,3 +87,79 @@
   v.addEventListener('loadedmetadata', tick);
   tick();
 })();
+
+// ── 首页开场：往下滚，头像在正中一笔一笔画出来（往回滚就倒着擦掉），名字跟着写出，再一起飞进左上角落位 ──
+(() => {
+  const intro = document.querySelector('.intro');
+  const head = document.querySelector('.top .name');
+  if (!intro || !head) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { intro.classList.add('still'); return; }
+  const root = document.documentElement;
+  const stage = intro.querySelector('.intro-stage');
+  const art = intro.querySelector('.intro-art'), name = intro.querySelector('.intro-name span');
+  const fade = [intro.querySelector('.intro-hint'), intro.querySelector('.intro-x')];
+  const sig = head.querySelector('.sig');
+  const text = [...head.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+  const lines = [...intro.querySelectorAll('mask path')];
+  root.classList.add('intro-js');
+
+  // 每笔占的滚动距离：按长度的 0.8 次方分（长笔别太拖），笔和笔之间留一点抬笔的空
+  const len = lines.map((l) => l.getTotalLength());
+  const PAUSE = 14;
+  let acc = 0;
+  const seg = len.map((l) => { const a = acc, b = acc + Math.pow(l, 0.8); acc = b + PAUSE; return [a, b]; });
+  const total = acc - PAUSE;
+  lines.forEach((l, i) => { l.style.strokeDasharray = `${len[i]} ${len[i] + 1000}`; });
+
+  // 时间轴（占开场滚动的比例）：提示淡出 → 逐笔画 → 写名字 → 停一下 → 飞到左上角
+  const T = { hint: [0, 0.03], draw: [0.03, 0.66], name: [0.63, 0.75], fly: [0.82, 1] };
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const span = (p, [a, b]) => clamp((p - a) / (b - a));
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // 起点（在画纸里的位置）和终点（左上角）各量一次；尺寸变了再量
+  let A, N;
+  const box = (r, o) => ({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height });
+  function measure() {
+    art.style.transform = name.parentNode.style.transform = '';
+    const o = stage.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(text);
+    const r = rg.getBoundingClientRect(), s = sig.getBoundingClientRect();
+    const a0 = box(art.getBoundingClientRect(), o), n0 = box(name.getBoundingClientRect(), o);
+    A = { ...a0, tx: s.left - a0.x, ty: s.top - a0.y, s: s.width / a0.w };
+    N = { ...n0, tx: r.left - n0.x, ty: r.top - n0.y, s: r.height / n0.h };
+  }
+  const fly = (el, M, f) => {
+    el.style.transform = f > 0 ? `translate(${M.tx * f}px, ${M.ty * f}px) scale(${Math.pow(M.s, f)})` : '';
+  };
+
+  function render(p) {
+    const h = 1 - span(p, T.hint);
+    fade.forEach((el) => { if (el) el.style.opacity = h; });
+    const d = span(p, T.draw) * total;
+    lines.forEach((l, i) => {
+      const k = clamp((d - seg[i][0]) / (seg[i][1] - seg[i][0]));
+      l.style.visibility = k > 0 ? 'visible' : 'hidden';     // 没开始的笔连圆头都别露
+      l.style.strokeDashoffset = len[i] * (1 - k);
+    });
+    name.style.setProperty('--w', span(p, T.name) * 114 + '%');
+    const f = ease(span(p, T.fly));
+    fly(art, A, f); fly(name.parentNode, N, f);
+    root.classList.toggle('landed', f >= 0.999);
+  }
+
+  // 滚动是一格一格跳的，显示的进度追着目标走，画起来才顺
+  let target = 0, shown = -1, raf = 0;
+  const read = () => { const r = intro.getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight)); };
+  function loop() {
+    shown = shown < 0 ? target : shown + (target - shown) * 0.2;
+    if (Math.abs(target - shown) < 0.0005) shown = target;
+    render(shown);
+    raf = shown === target ? 0 : requestAnimationFrame(loop);
+  }
+  const kick = () => { read(); if (!raf) raf = requestAnimationFrame(loop); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { measure(); shown = -1; kick(); });
+  measure(); read(); shown = target; render(shown);
+  if (document.fonts) document.fonts.ready.then(() => { measure(); render(shown); });
+})();
