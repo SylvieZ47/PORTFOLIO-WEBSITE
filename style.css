@@ -93,6 +93,7 @@ h1, h2 { font: inherit; margin: 0; }
 /* 系统设置了"减少动态效果"：不做滚动动画，直接是一屏画好的头像和名字 */
 .intro.still { height: auto; }
 .intro.still .intro-stage { position: relative; }
+.intro.still + .field { margin-top: 0; }
 
 /* ── 首页第一屏：视频位 + 简介，正好一屏 ── */
 .hero {
