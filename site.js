@@ -97,7 +97,7 @@
   const root = document.documentElement;
   const stage = intro.querySelector('.intro-stage');
   const art = intro.querySelector('.intro-art'), name = intro.querySelector('.intro-name span');
-  const fade = [intro.querySelector('.intro-hint'), intro.querySelector('.intro-x')];
+  const hint = intro.querySelector('.intro-hint'), tag = name.parentNode;
   const sig = head.querySelector('.sig');
   const text = [...head.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
   const lines = [...intro.querySelectorAll('mask path')];
@@ -111,23 +111,29 @@
   const total = acc - PAUSE;
   lines.forEach((l, i) => { l.style.strokeDasharray = `${len[i]} ${len[i] + 1000}`; });
 
-  // 时间轴（占开场滚动的比例）：提示淡出 → 逐笔画 → 写名字 → 停一下 → 飞到左上角
-  const T = { hint: [0, 0.03], draw: [0.03, 0.66], name: [0.63, 0.75], fly: [0.82, 1] };
+  // 时间轴（占开场滚动的比例）：Scroll 淡出、名字从正中落到下方 → 逐笔画 → 停一下 → 飞到左上角
+  const T = { hint: [0, 0.05], lead: [0.01, 0.12], draw: [0.12, 0.74], fly: [0.82, 1] };
+  const S0 = 1.25;   // 一打开名字放大这么多倍，落下去时缩回正常大小
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const span = (p, [a, b]) => clamp((p - a) / (b - a));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   // 起点（在画纸里的位置）和终点（左上角）各量一次；尺寸变了再量
-  let A, N;
+  let A, N, L;
   const box = (r, o) => ({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height });
   function measure() {
-    art.style.transform = name.parentNode.style.transform = '';
+    art.style.transform = tag.style.transform = '';
     const o = stage.getBoundingClientRect();
     const rg = document.createRange(); rg.selectNodeContents(text);
     const r = rg.getBoundingClientRect(), s = sig.getBoundingClientRect();
     const a0 = box(art.getBoundingClientRect(), o), n0 = box(name.getBoundingClientRect(), o);
     A = { ...a0, tx: s.left - a0.x, ty: s.top - a0.y, s: s.width / a0.w };
     N = { ...n0, tx: r.left - n0.x, ty: r.top - n0.y, s: r.height / n0.h };
+    // 开场时名字 + Scroll 这一组在画纸正中
+    const gap = Math.max(18, o.height * 0.03), hh = hint.offsetHeight;
+    const top = (o.height - (n0.h * S0 + gap + hh)) / 2;
+    L = { tx: -n0.w * (S0 - 1) / 2, ty: top - n0.y };
+    hint.style.top = top + n0.h * S0 + gap + 'px';
   }
   // 像镜头往左上角拉远：头像按比例缩，位移跟着缩小的进度走；名字横向、纵向都稍晚一步，绕在头像右下方落位，不会压到脸上
   const fly = (el, M, gx, gy, s) => {
@@ -135,18 +141,21 @@
   };
 
   function render(p) {
-    const h = 1 - span(p, T.hint);
-    fade.forEach((el) => { if (el) el.style.opacity = h; });
+    hint.style.opacity = 1 - span(p, T.hint);
     const d = span(p, T.draw) * total;
     lines.forEach((l, i) => {
       const k = clamp((d - seg[i][0]) / (seg[i][1] - seg[i][0]));
       l.style.visibility = k > 0 ? 'visible' : 'hidden';     // 没开始的笔连圆头都别露
       l.style.strokeDashoffset = len[i] * (1 - k);
     });
-    name.style.setProperty('--w', span(p, T.name) * 114 + '%');
     const f = ease(span(p, T.fly));
     const sa = Math.pow(A.s, f), g = (1 - sa) / (1 - A.s);
-    fly(art, A, g, g, sa); fly(name.parentNode, N, Math.pow(g, 1.5), g * g, 1 + (N.s - 1) * g);
+    fly(art, A, g, g, sa);
+    if (g > 0) fly(tag, N, Math.pow(g, 1.5), g * g, 1 + (N.s - 1) * g);
+    else {
+      const q = 1 - ease(span(p, T.lead));
+      tag.style.transform = q > 0 ? `translate(${L.tx * q}px, ${L.ty * q}px) scale(${1 + (S0 - 1) * q})` : '';
+    }
     root.classList.toggle('landed', f >= 0.999);
   }
 

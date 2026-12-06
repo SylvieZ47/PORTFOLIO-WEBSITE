@@ -54,15 +54,17 @@ h1, h2 { font: inherit; margin: 0; }
   margin-left: -12px; padding: 4px 14px 4px 12px; border-radius: 999px; }
 .top .sig { width: 40px; height: 40px; }
 /* 名字和 CN 也垫同样的白底，但不加阴影：白底上看不出来，压到图上才显出来 */
-.top .name, .top nav .lang { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.top nav { grid-column: 6 / 13; display: flex; gap: 30px; align-items: center; text-transform: uppercase; font-size: 12px; letter-spacing: .09em; }
-.top nav .tabs { display: flex; gap: 30px; margin-left: -20px; padding: 9px 20px 8px; border-radius: 999px;
+.top .name { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* 右上角：三个标签和语言切换收进同一块白色圆角底，中间留给作品 */
+.top nav { grid-column: 6 / 13; justify-self: end; display: flex; gap: 22px; align-items: center; margin-right: -12px;
+  padding: 9px 18px 8px; border-radius: 999px; text-transform: uppercase; font-size: 12px; letter-spacing: .09em;
   background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 1px 14px rgba(0, 0, 0, .06); }
+.top nav .tabs { display: flex; gap: 22px; }
 .top nav .on { font-weight: 600; }
-.top nav .lang { margin-left: auto; margin-right: -12px; padding: 8px 12px 7px; border-radius: 999px; color: #555; }
+.top nav .lang { padding-left: 22px; border-left: 1px solid var(--rule); color: #555; }
 
-/* ── 首页开场：白纸网格 → 头像随滚动一笔一笔画出来 → 写出名字 → 飞进左上角（逻辑在 site.js）── */
+/* ── 首页开场：名字和 Scroll 在正中 → 一滚名字落下、头像一笔一笔画出来 → 飞进左上角（逻辑在 site.js）── */
 .intro { position: relative; height: 420vh; margin-top: calc(-1 * var(--top)); }
 .intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding-bottom: 4vh; }
@@ -71,19 +73,13 @@ h1, h2 { font: inherit; margin: 0; }
 .av-ink { fill: var(--ink); }
 .intro-name { font-weight: 500; font-size: clamp(26px, 3.2vw, 44px); line-height: 1.2; white-space: nowrap; transform-origin: 0 0; }
 .intro-name span { display: inline-block; }
-/* 名字从左往右写出来：一道软边的遮罩往右推 */
-.intro-js .intro-name span { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--w, 0%) - 14%), transparent var(--w, 0%));
-  mask-image: linear-gradient(90deg, #000 calc(var(--w, 0%) - 14%), transparent var(--w, 0%)); }
-/* 画纸正中一个小十字：笔从这里落下 */
-.intro-x { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7px 0 0 -7px; display: none; }
-.intro-x::before, .intro-x::after { content: ""; position: absolute; background: var(--mute); }
-.intro-x::before { left: 7px; top: 0; width: 1px; height: 15px; }
-.intro-x::after { top: 7px; left: 0; height: 1px; width: 15px; }
-.intro-hint { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); display: none;
-  flex-direction: column; align-items: center; gap: 12px; color: var(--mute); }
-.intro-js .intro-x { display: block; }
-.intro-js .intro-hint { display: flex; }
-.intro-hint i { position: relative; width: 1px; height: 44px; overflow: hidden; background: var(--rule); }
+/* 一打开：名字和 Scroll 在正中淡入；Scroll 放大、用墨色，空白页上一眼看得到 */
+.intro-hint { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); display: none;
+  flex-direction: column; align-items: center; gap: 14px; color: var(--ink); font-size: 14px; letter-spacing: .2em; }
+.intro-js .intro-hint { display: flex; animation: intro-in 1s .5s ease-out backwards; }
+.intro-js .intro-name span { animation: intro-in 1s ease-out backwards; }
+@keyframes intro-in { from { opacity: 0; } }
+.intro-hint i { position: relative; width: 1px; height: 56px; overflow: hidden; background: var(--rule); }
 .intro-hint i::after { content: ""; position: absolute; inset: 0; background: var(--ink); animation: intro-drip 2s cubic-bezier(.6,0,.3,1) infinite; }
 @keyframes intro-drip {
   0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; }
@@ -122,8 +118,11 @@ h1, h2 { font: inherit; margin: 0; }
 .mark .mob { display: none; }
 /* 桌面：位置由 build.py 按规则算好（--x 相对页面中线、--y，单位 vw），这里只负责摆 */
 @media (min-width: 801px) {
-  .field { display: block; height: var(--h); padding: 0; }
-  .field .mark { position: absolute; left: calc(50% + var(--x)); top: var(--y); }
+  /* 散点整体缩放、平移进左边名字和右边导航之间，滚上去时顶栏压不到图标；宽屏不放大，只在窄了时缩小 */
+  .field { --clear-l: 230px; --clear-r: 330px;
+    --u: min(1vw, (100vw - var(--clear-l) - var(--clear-r)) / var(--span));
+    --k: calc(17 * var(--u)); display: block; height: calc(var(--h) * var(--u)); padding: 0; }
+  .field .mark { position: absolute; left: calc((100% + var(--clear-l) - var(--clear-r)) / 2 + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
 }
 .field.has-hover .mark { opacity: .08; }
 .field.has-hover .mark.on { opacity: 0; }
@@ -250,7 +249,6 @@ h1, h2 { font: inherit; margin: 0; }
   .top .sig { width: 32px; height: 32px; }
   .intro { height: 330vh; }
   .intro-art { width: min(76vw, 50vh); }
-  .top nav .lang { margin-left: 0; }
   .hero, .hero-scroll { height: auto; min-height: 0; }
   .hero-scroll .hero { position: static; }
   .hero .frame { flex: none; aspect-ratio: 4 / 5; }
@@ -263,9 +261,9 @@ h1, h2 { font: inherit; margin: 0; }
   .pager { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
   .closing .pic { align-self: auto; }
   .closing .seal { position: static; height: auto; width: 96px; }
-  .top nav { gap: 8px; font-size: 11px; }
-  .top nav .tabs { gap: 12px; margin-left: 0; padding: 7px 11px 6px; }
-  .top nav .lang { margin-right: -6px; padding: 7px 6px 6px; }
+  .top nav { gap: 12px; font-size: 11px; margin-right: -6px; padding: 7px 12px 6px; }
+  .top nav .tabs { gap: 12px; }
+  .top nav .lang { padding-left: 12px; }
   .top .name { margin-left: -8px; padding: 3px 9px 3px 8px; gap: 8px; }
   .head { padding-top: 48px; padding-bottom: 32px; row-gap: 24px; }
   .lead { font-size: 21px; }

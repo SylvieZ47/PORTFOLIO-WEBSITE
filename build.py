@@ -242,14 +242,15 @@ def home(lang):
         hero = f'<div class="hero-scroll">\n<section class="hero">\n  <div class="frame">{media}</div>\n  <div class="grid cap">{cap}{intro}</div>\n</section>\n</div>'
     else:
         hero = f'<section class="hero">\n  <div class="frame">{img_tag(hp["_cover"], r, lazy=False)}</div>\n  <div class="grid cap">{cap}{intro}</div>\n</section>'
-    # 开场：白纸网格上，头像随滚动一笔一笔画出来，名字跟着写出，再飞到左上角（笔顺见 tools/avatar_strokes.py）
+    # 开场：名字和 Scroll 先在正中；一滚 Scroll 淡掉、名字落到下方，头像在上面一笔一笔画出来，再飞到左上角（笔顺见 tools/avatar_strokes.py）
+    # 有开场就不要 The Ark 那一屏了（那是给滚动视频占的位）
     if os.path.isfile(INTRO_SVG):
         with open(INTRO_SVG, encoding='utf-8') as f: av = f.read().strip()
         hero = (f'<section class="intro">\n<div class="intro-stage">\n'
-                f'  <div class="intro-art"><i class="intro-x" aria-hidden="true"></i>{av}</div>\n'
+                f'  <div class="intro-art">{av}</div>\n'
                 f'  <div class="intro-name"><span>{S("name", lang)}</span></div>\n'
                 f'  <div class="intro-hint caps" aria-hidden="true">{S("scroll", lang)}<i></i></div>\n'
-                f'</div>\n</section>\n\n') + hero
+                f'</div>\n</section>\n')
     marks = []
     rank = lambda p: HOME_ORDER.index(p['slug']) if p['slug'] in HOME_ORDER else len(HOME_ORDER)
     shown = [p for p in sorted(PROJECTS, key=rank) if p['_any']]
@@ -257,10 +258,12 @@ def home(lang):
     zs = [HOME_ZOOM.get(p['slug'], 1) for p in shown]
     sizes = [(17 * d['ar'] ** .5 * z, 17 * d['ar'] ** .5 * z / d['ar']) for d, z in zip(picks, zs)]
     pos, field_h = home_layout(sizes)
+    x_lo = min(x for x, y in pos); x_hi = max(x + w for (x, y), (w, h) in zip(pos, sizes))
+    x_mid, x_span = (x_lo + x_hi) / 2, x_hi - x_lo   # 散点整体的中心和宽度，CSS 用它把散点放进左右顶栏之间
     for p, d, z, (x, y) in zip(shown, picks, zs, pos):
         rv = p['_index'] or p['_cover'] or d
         title = E(T(p['title'], lang))
-        marks.append(f'  <a class="mark" style="--s:{d["ar"] ** 0.5:.3f};--z:{z};--x:{x:.2f}vw;--y:{y:.2f}vw" href="{p["slug"]}.html" data-img="{r}{rv["full"]}" '
+        marks.append(f'  <a class="mark" style="--s:{d["ar"] ** 0.5:.3f};--z:{z};--x:{x - x_mid:.2f};--y:{y:.2f}" href="{p["slug"]}.html" data-img="{r}{rv["full"]}" '
                      f'data-ar="{rv["ar"]:.4f}" data-title="{title}" data-year="{year_of(p)}">'
                      f'<img class="d" src="{r}{d["small"]}" width="{d["w"]}" height="{d["h"]}" alt="{title}" loading="lazy">'
                      f'<span class="mob">{title}</span></a>')
@@ -269,7 +272,7 @@ def home(lang):
     rows += f'<div class="r pic"><img class="seal" src="{r}img/sig-c.png" alt="{S("name", lang)}"></div>'
     body = f"""{hero}
 
-<section class="field" style="--h:{field_h:.2f}vw">
+<section class="field" style="--h:{field_h:.2f};--span:{x_span:.2f}">
 {chr(10).join(marks)}
   <div class="reveal" aria-hidden="true"><img alt=""><div><span class="t"></span><span class="y mute"></span></div></div>
 </section>
