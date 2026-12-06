@@ -66,7 +66,7 @@ h1, h2 { font: inherit; margin: 0; }
 
 /* ── 首页开场：名字和 Scroll 在正中 → 一滚名字落下、头像一笔一笔画出来 → 飞进左上角（逻辑在 site.js）── */
 .intro { position: relative; height: 420vh; margin-top: calc(-1 * var(--top)); }
-.intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+.intro-stage { position: sticky; top: 0; z-index: 2; pointer-events: none; height: 100vh; height: 100svh; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding-bottom: 4vh; }
 .intro-art { position: relative; width: min(56vh, 44vw); aspect-ratio: 1; transform-origin: 0 0; }
 .intro-art svg { display: block; width: 100%; height: 100%; }
@@ -85,6 +85,8 @@ h1, h2 { font: inherit; margin: 0; }
   0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; }
   50.01% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; }
 }
+/* 头像往左上角飞的同时，作品从底下升上来，中间不留空屏 */
+.intro + .field { margin-top: -50vh; }
 /* 开场还没画完时，左上角的头像和名字先藏着，等大的飞过去落位再出现 */
 .intro-js:not(.landed) .top .name { visibility: hidden; }
 .landed .intro-art, .landed .intro-name { visibility: hidden; }
