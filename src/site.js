@@ -112,7 +112,7 @@
   lines.forEach((l, i) => { l.style.strokeDasharray = `${len[i]} ${len[i] + 1000}`; });
 
   // 时间轴（占开场滚动的比例）：Scroll 淡出、名字从正中落到下方 → 逐笔画 → 停一下 → 飞到左上角
-  const T = { hint: [0, 0.05], lead: [0.01, 0.12], draw: [0.12, 0.74], fly: [0.82, 1] };
+  const T = { hint: [0, 0.025], lead: [0.015, 0.12], draw: [0.12, 0.74], fly: [0.82, 1] };
   const S0 = 1.25;   // 一打开名字放大这么多倍，落下去时缩回正常大小
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const span = (p, [a, b]) => clamp((p - a) / (b - a));

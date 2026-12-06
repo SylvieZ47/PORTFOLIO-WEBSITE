@@ -75,7 +75,7 @@ h1, h2 { font: inherit; margin: 0; }
 .intro-name span { display: inline-block; }
 /* 一打开：名字和 Scroll 在正中淡入；Scroll 放大、用墨色，空白页上一眼看得到 */
 .intro-hint { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); display: none;
-  flex-direction: column; align-items: center; gap: 14px; color: var(--ink); font-size: 14px; letter-spacing: .2em; }
+  flex-direction: column; align-items: center; gap: 14px; color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: .2em; }
 .intro-js .intro-hint { display: flex; animation: intro-in 1s .5s ease-out backwards; }
 .intro-js .intro-name span { animation: intro-in 1s ease-out backwards; }
 @keyframes intro-in { from { opacity: 0; } }
