@@ -86,7 +86,8 @@ h1, h2 { font: inherit; margin: 0; }
   50.01% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; }
 }
 /* 头像往左上角飞的同时，作品从底下升上来，中间不留空屏 */
-.intro + .field { margin-top: -50vh; }
+/* 落位那一刻第一排作品离顶栏下面留一小段，不留大空 */
+.intro + .field { margin-top: -78vh; }
 /* 开场还没画完时，左上角的头像和名字先藏着，等大的飞过去落位再出现 */
 .intro-js:not(.landed) .top .name { visibility: hidden; }
 .landed .intro-art, .landed .intro-name { visibility: hidden; }
@@ -251,6 +252,7 @@ h1, h2 { font: inherit; margin: 0; }
   .top .name { font-size: 16px; }
   .top .sig { width: 32px; height: 32px; }
   .intro { height: 330vh; }
+  .intro + .field { margin-top: -72vh; }
   .intro-art { width: min(53.2vw, 35vh); }
   .hero, .hero-scroll { height: auto; min-height: 0; }
   .hero-scroll .hero { position: static; }
