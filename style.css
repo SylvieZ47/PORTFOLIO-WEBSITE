@@ -67,8 +67,8 @@ h1, h2 { font: inherit; margin: 0; }
 /* ── 首页开场：名字和 Scroll 在正中 → 一滚名字落下、头像一笔一笔画出来 → 飞进左上角（逻辑在 site.js）── */
 .intro { position: relative; height: 420vh; margin-top: calc(-1 * var(--top)); }
 .intro-stage { position: sticky; top: 0; z-index: 2; pointer-events: none; height: 100vh; height: 100svh; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding-bottom: 4vh; }
-.intro-art { position: relative; width: min(56vh, 44vw); aspect-ratio: 1; transform-origin: 0 0; }
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding-bottom: 6vh; }
+.intro-art { position: relative; width: min(39.2vh, 30.8vw); aspect-ratio: 1; transform-origin: 0 0; }
 .intro-art svg { display: block; width: 100%; height: 100%; }
 .av-ink { fill: var(--ink); }
 .intro-name { font-weight: 500; font-size: clamp(26px, 3.2vw, 44px); line-height: 1.2; white-space: nowrap; transform-origin: 0 0; }
@@ -251,7 +251,7 @@ h1, h2 { font: inherit; margin: 0; }
   .top .name { font-size: 16px; }
   .top .sig { width: 32px; height: 32px; }
   .intro { height: 330vh; }
-  .intro-art { width: min(76vw, 50vh); }
+  .intro-art { width: min(53.2vw, 35vh); }
   .hero, .hero-scroll { height: auto; min-height: 0; }
   .hero-scroll .hero { position: static; }
   .hero .frame { flex: none; aspect-ratio: 4 / 5; }
