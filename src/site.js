@@ -152,10 +152,10 @@
     const f = ease(span(p, T.fly));
     const sa = Math.pow(A.s, f), g = (1 - sa) / (1 - A.s);
     fly(art, A, g, g, sa);
-    if (g > 0) fly(tag, N, Math.pow(g, 1.5), g * g, 1 + (N.s - 1) * g);
     // 作品跟在飞起的名字后面一起上来：名字还剩多少路，作品就往下多让多少，永远在名字下面，落位时正好离顶栏一小段
     // （位移加在每张图本身上，不加在整块上：整块一位移，图的正片叠底就失效，会露出白底）
     if (works) works.style.setProperty('--rise', f < 0.999 ? `${(-N.ty * (1 - g * g)).toFixed(1)}px` : '0px');
+    if (g > 0) fly(tag, N, Math.pow(g, 1.5), g * g, 1 + (N.s - 1) * g);
     else {
       const q = 1 - ease(span(p, T.lead));
       tag.style.transform = q > 0 ? `translate(${L.tx * q}px, ${L.ty * q}px) scale(${1 + (S0 - 1) * q})` : '';
