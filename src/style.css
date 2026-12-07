@@ -88,6 +88,7 @@ h1, h2 { font: inherit; margin: 0; }
 /* 头像往左上角飞的同时，作品从底下升上来，中间不留空屏 */
 /* 落位那一刻第一排作品离顶栏下面留一小段；飞的过程中作品由脚本往下让，不会压到名字 */
 .intro + .field { margin-top: -92vh; }
+.intro + .field .mark > * { translate: 0 var(--rise, 0px); }
 /* 开场还没画完时，左上角的头像和名字先藏着，等大的飞过去落位再出现 */
 .intro-js:not(.landed) .top .name { visibility: hidden; }
 .landed .intro-art, .landed .intro-name { visibility: hidden; }
