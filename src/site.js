@@ -98,6 +98,7 @@
   const stage = intro.querySelector('.intro-stage');
   const art = intro.querySelector('.intro-art'), name = intro.querySelector('.intro-name span');
   const hint = intro.querySelector('.intro-hint'), tag = name.parentNode;
+  const works = intro.nextElementSibling && intro.nextElementSibling.classList.contains('field') ? intro.nextElementSibling : null;
   const sig = head.querySelector('.sig');
   const text = [...head.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
   const lines = [...intro.querySelectorAll('mask path')];
@@ -152,6 +153,8 @@
     const sa = Math.pow(A.s, f), g = (1 - sa) / (1 - A.s);
     fly(art, A, g, g, sa);
     if (g > 0) fly(tag, N, Math.pow(g, 1.5), g * g, 1 + (N.s - 1) * g);
+    // 作品跟在飞起的名字后面一起上来：名字还剩多少路，作品就往下多让多少，永远在名字下面，落位时正好离顶栏一小段
+    if (works) works.style.transform = f < 0.999 ? `translateY(${(-N.ty * (1 - g * g)).toFixed(1)}px)` : '';
     else {
       const q = 1 - ease(span(p, T.lead));
       tag.style.transform = q > 0 ? `translate(${L.tx * q}px, ${L.ty * q}px) scale(${1 + (S0 - 1) * q})` : '';
