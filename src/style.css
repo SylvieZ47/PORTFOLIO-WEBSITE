@@ -92,6 +92,8 @@ h1, h2 { font: inherit; margin: 0; }
 /* 开场还没画完时，左上角的头像和名字先藏着，等大的飞过去落位再出现 */
 .intro-js:not(.landed) .top .name { visibility: hidden; }
 .landed .intro-art, .landed .intro-name { visibility: hidden; }
+/* 落位后开场整段收起，往回滚不会再倒着擦掉 */
+.intro-done .intro { display: none; }
 /* 系统设置了"减少动态效果"：不做滚动动画，直接是一屏画好的头像和名字 */
 .intro.still { height: auto; }
 .intro.still .intro-stage { position: relative; }

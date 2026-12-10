@@ -164,17 +164,39 @@
   }
 
   // 滚动是一格一格跳的，显示的进度追着目标走，画起来才顺
-  let target = 0, shown = -1, raf = 0;
+  let target = 0, shown = -1, raf = 0, done = false;
   const read = () => { const r = intro.getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight)); };
+  // 头像一落位，开场就收起来：整段开场从页面里拿掉，作品顶上来接替它的位置，画面不跳；
+  // 之后往回滚到顶只有作品，头像不会再倒着擦掉。刷新页面从头再播。
+  function lock() {
+    done = true;
+    removeEventListener('scroll', kick);
+    removeEventListener('resize', resize);
+    // past = 落位之后又往下滚了多少；作品在落位那一刻离顶的距离 = 现在的位置 + past
+    const r = intro.getBoundingClientRect(), past = Math.max(0, -r.top - (r.height - innerHeight));
+    const y0 = works ? works.getBoundingClientRect().top + past : 0;
+    root.classList.add('intro-done');
+    if (works) {
+      works.style.removeProperty('--rise');
+      works.style.marginTop = '0px';
+      const d0 = works.getBoundingClientRect().top + scrollY;
+      works.style.marginTop = ((y0 - d0) / innerHeight * 100).toFixed(3) + 'vh';
+    }
+    scrollTo(0, past);
+  }
   function loop() {
     shown = shown < 0 ? target : shown + (target - shown) * 0.2;
     if (Math.abs(target - shown) < 0.0005) shown = target;
     render(shown);
     raf = shown === target ? 0 : requestAnimationFrame(loop);
+    if (!raf && shown >= 1 && !done) lock();
   }
   const kick = () => { read(); if (!raf) raf = requestAnimationFrame(loop); };
+  const resize = () => { measure(); shown = -1; kick(); };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // 刷新回到顶上，开场重播
   addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', () => { measure(); shown = -1; kick(); });
+  addEventListener('resize', resize);
   measure(); read(); shown = target; render(shown);
-  if (document.fonts) document.fonts.ready.then(() => { measure(); render(shown); });
+  if (shown >= 1) lock();
+  if (document.fonts) document.fonts.ready.then(() => { if (!done) { measure(); render(shown); } });
 })();
