@@ -126,7 +126,7 @@ h1, h2 { font: inherit; margin: 0; }
 /* 桌面：位置由 build.py 按规则算好（--x 相对页面中线、--y，单位 vw），这里只负责摆 */
 @media (min-width: 801px) {
   /* 散点整体缩放、平移进左边名字和右边导航之间，滚上去时顶栏压不到图标；宽屏不放大，只在窄了时缩小 */
-  .field { --clear-l: 230px; --clear-r: 330px;
+  .field { --clear-l: 280px; --clear-r: 280px;
     --u: min(1vw, (100vw - var(--clear-l) - var(--clear-r)) / var(--span));
     --k: calc(17 * var(--u)); display: block; height: calc(var(--h) * var(--u)); padding: 0; }
   .field .mark { position: absolute; left: calc((100% + var(--clear-l) - var(--clear-r)) / 2 + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
