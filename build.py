@@ -11,6 +11,7 @@ Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 OUT = '.'
+CV_PDF = 'Siqi_Zhang_CV.pdf'
 HERO_PROJECT = 'the-ark'          # 首页第一屏用哪个项目的封面（放了 assets/home.mp4 就改用视频）
 HERO_VIDEO = 'assets/home.mp4'
 INTRO_SVG = 'assets/intro-avatar.svg'   # 首页开场的逐笔头像，由 tools/avatar_strokes.py 生成；删掉这个文件就没有开场
@@ -48,7 +49,7 @@ STR = {
     'education': ('Education', '教育背景'), 'experience': ('Experience', '工作经历'), 'skills': ('Skills', '技能'),
     'awards': ('Awards', '获奖'), 'contact': ('Contact', '联系'), 'approach': ('Approach', '设计方法'),
     'name': ('Siqi Zhang', 'Siqi Zhang'), 'title': ('Architectural Designer', '建筑设计师'),
-    'pdf': ('Download PDF', '下载 PDF'), 'email': ('Email', '邮箱'),
+    'pdf': ('Download PDF', '下载 PDF'), 'cv_pdf': ('CV (PDF)', '简历（PDF）'), 'email': ('Email', '邮箱'),
     'scroll': ('Scroll', '向下滚动'),
 }
 def SEP(lang): return ', ' if lang == 'en' else '，'
@@ -228,7 +229,8 @@ def contact_links(lang):
     c = CV['contact']
     return (f'<a class="u" href="mailto:{E(c["email"])}">{S("email", lang)}</a><br>'
             f'<a class="u" href="https://{E(c["linkedin"])}">{"LinkedIn" if lang == "en" else "领英"}</a><br>'
-            f'<a class="u" href="work.html">{S("all_projects", lang)}</a>')
+            f'<a class="u" href="work.html">{S("all_projects", lang)}</a><br>'
+            f'<a class="u" href="{"" if lang == "en" else "../"}{CV_PDF}" download>{S("cv_pdf", lang)}</a>')
 
 # ── 首页 ────────────────────────────────────────────────
 def home(lang):
@@ -427,8 +429,8 @@ def cv(lang):
     def block(title, rows):
         return f'<section class="grid list">\n  <h2 class="caps">{title}</h2>\n  <div class="rows">{"".join(row(*x) for x in rows)}</div>\n</section>\n\n'
     body = f'<section class="grid big"><h1>{S("cv", lang)}</h1></section>\n\n'
-    if os.path.isfile('assets/cv.pdf'):
-        body += f'<section class="grid list plain">\n  <div class="rows"><a class="u" href="{r}cv.pdf">↓ {S("pdf", lang)}</a></div>\n</section>\n\n'
+    if os.path.isfile(f'assets/{CV_PDF}'):
+        body += f'<section class="grid list plain">\n  <div class="rows"><a class="u" href="{r}{CV_PDF}" download>↓ {S("pdf", lang)}</a></div>\n</section>\n\n'
     body += block(S('education', lang), [(e['year'], T(e['school'], lang), T(e['degree'], lang), T(e.get('note'), lang)) for e in CV['education']])
     body += block(S('experience', lang), [(T(e['year'], lang), T(e['firm'], lang), T(e['role'], lang), T(e.get('note'), lang)) for e in CV['experience']])
     body += block(S('skills', lang), [(T(s['group'], lang), '、'.join(T(x, lang) for x in s['items']) if lang == 'zh' else ', '.join(T(x, lang) for x in s['items']), '') for s in CV['skills']])
@@ -448,7 +450,7 @@ with Image.open('assets/portrait-black.png') as im:   # 首页结尾右栏的头
     im = im.crop(im.split()[-1].getbbox()); im.thumbnail((600, 600)); im.save(f'{OUT}/img/sig-c.png')
 shutil.copyfile('src/style.css', f'{OUT}/style.css')
 shutil.copyfile('src/site.js', f'{OUT}/site.js')
-if os.path.isfile('assets/cv.pdf'): shutil.copyfile('assets/cv.pdf', f'{OUT}/cv.pdf')
+if os.path.isfile(f'assets/{CV_PDF}'): shutil.copyfile(f'assets/{CV_PDF}', f'{OUT}/{CV_PDF}')
 write(f'{OUT}/.nojekyll', '')
 for lang, d in (('en', OUT), ('zh', f'{OUT}/zh')):
     write(f'{d}/index.html', home(lang)); write(f'{d}/work.html', work(lang))
